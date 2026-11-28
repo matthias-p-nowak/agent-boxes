@@ -16,8 +16,6 @@ RUN apt-get update \
     @earendil-works/pi-coding-agent \
     @openai/codex@latest \
     @anthropic-ai/claude-code@latest \
-    && pi install npm:pi-llama-cpp \
-    && pi install npm:pi-web-access \
     && userdel node \
     && rm -rf /home/node \
     && groupadd --gid "${PI_GID}" pi \
@@ -25,13 +23,14 @@ RUN apt-get update \
     && install -d -o pi -g pi /home/pi/.pi \
     && install -d -o pi -g pi /cache \
     && mkdir -pv /home/pi/.pi/agent/extensions \
+    && chmod -Rv u+w ~/.pi \
     && update-ca-certificates \
     && echo "ok all done"
 
 COPY sudoers-pi /etc/sudoers.d/pi
 RUN chmod 440 /etc/sudoers.d/pi
-ENV PATH="/home/pi/.local/bin:/home/pi/bin:/usr/local/go/bin:${PATH}"
 COPY settings.json /home/pi/.pi/agent/settings.json
+ENV PATH="/home/pi/.local/bin:/home/pi/bin:/usr/local/go/bin:${PATH}"
 COPY finish.ts /home/pi/.pi/agent/extensions/finish.ts
 RUN chown -Rv pi:pi /home/pi
 
@@ -39,6 +38,11 @@ USER pi
 ENV HOME=/home/pi
 # Global git identity for the pi user (written to /home/pi/.gitconfig)
 RUN git config --global user.email "none@reply.com" \
-    && git config --global user.name "me dots"
+    && git config --global user.name "me dots" \
+    && pi install npm:pi-llama-cpp \
+    && pi install npm:pi-token-speed \
+    && pi install npm:pi-web-access \
+    && echo "ok all done"
+
 WORKDIR /workspace
 ENTRYPOINT ["bash"]

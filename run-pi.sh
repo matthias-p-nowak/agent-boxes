@@ -32,3 +32,4 @@ fi
 
 # Open an interactive shell without replacing the persistent container.
 exec docker container exec --interactive --tty "${container_name}" bash -l
+

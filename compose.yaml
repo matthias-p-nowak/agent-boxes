@@ -3,6 +3,10 @@ services:
     build: ./gateway
     cap_add:
       - NET_ADMIN
+    sysctls:
+      # The Pi service shares this network namespace and is IPv4-only.
+      net.ipv6.conf.all.disable_ipv6: "1"
+      net.ipv6.conf.default.disable_ipv6: "1"
     security_opt:
       - no-new-privileges:true
     networks:
@@ -28,11 +32,17 @@ services:
         condition: service_healthy
     stdin_open: true
     tty: true
+    init: true
+    command: sleep infinity
+    cpus: 2.0
+    pids_limit: 256
     environment:
+      # Keeps the ADB client connected to the server in this network namespace.
+      ANDROID_ADB_SERVER_ADDRESS: 127.0.0.1
       # Selects the host X server exposed through the socket bind below.
       DISPLAY: ${DISPLAY:-:0}
       # Gives X11 clients the cookie mounted from the host below.
-      XAUTHORITY: /home/pi/.Xauthority
+      XAUTHORITY: /home/dev/.Xauthority
     volumes:
       - type: bind
         # Defaults to the directory the command is run from.
@@ -46,7 +56,7 @@ services:
         target: /tmp/.X11-unix
       - type: bind
         source: ${XAUTHORITY:-${HOME}/.Xauthority}
-        target: /home/pi/.Xauthority
+        target: /home/dev/.Xauthority
         read_only: true
       - /prjs/teamwork:/teamwork:ro
     working_dir: /workspace

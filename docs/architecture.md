@@ -2,22 +2,23 @@
 
 ## Pi container privileges
 
-The image is based on `debian:trixie-slim` and runs as a dedicated `dev` user.
+The image is based on `fedora:latest` and runs as a dedicated `dev` user.
 `run-pi.sh` exports the host's `PI_UID`/`PI_GID`, Compose passes them as build
 args, and `pi/dev/install-root.sh` creates the `dev` group and user (with home
 directory and bash shell) using those IDs, then grants passwordless `sudo`
-through `/etc/sudoers.d/dev`. The root build step also runs `apt-get upgrade`
-so security fixes newer than the base image are applied. The image sets
-`TZ=Europe/Oslo`, and package installation uses a noninteractive debconf
-frontend. Compose leaves the root filesystem writable and uses Docker's default
-container capabilities so `apt` and `dpkg` work at runtime. The container
+through `/etc/sudoers.d/dev`. The root build step also runs `dnf upgrade` so
+updates newer than the base image are applied. The image sets
+`TZ=Europe/Oslo`. Compose leaves the root filesystem writable and uses Docker's
+default container capabilities so `dnf` and RPM work at runtime. The container
 continues to share the gateway network namespace, which applies the outbound
 firewall policy.
 
 The build runs two scripts copied to `/tmp/dev`. As root, `install-root.sh`
-installs OS packages, Node.js 24 from the NodeSource `setup_24.x` apt repository
-(Debian's nodejs/npm are too old), npm 12.2.3, and the Pi agent globally
-(`/usr/bin/pi`), then creates the `dev` user and sudoers entry. As `dev`,
+installs OS packages, Node.js 24 from the NodeSource `setup_24.x` RPM repository,
+npm 12.2.3, and the Pi agent globally
+(`/usr/bin/pi`, with `--allow-scripts=protobufjs` as the only install-script
+exception), then creates the `dev` user and sudoers entry. Both scripts run with
+`set -e`, so any failed step fails the build. As `dev`,
 `install-dev.sh` copies `pi/dev/settings.json` to `~/.pi/agent/settings.json`
 (llama.cpp servers `xen` and `agx` on port 9931, which the gateway allows), runs
 `pi install` for `pi-llama-cpp`, `pi-token-speed`, and `pi-web-access`, and copies

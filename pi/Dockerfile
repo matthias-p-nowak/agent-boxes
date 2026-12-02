@@ -1,8 +1,7 @@
 
-FROM debian:trixie-slim
+FROM fedora:latest
 
 ENV TZ=Europe/Oslo
-ENV DEBIAN_FRONTEND=noninteractive
 
 ADD dev /tmp/dev
 
@@ -10,7 +9,7 @@ ADD dev /tmp/dev
 ARG PI_UID=1000
 ARG PI_GID=1000
 
-RUN PI_UID="${PI_UID}" PI_GID="${PI_GID}" sh /tmp/dev/install-root.sh
+RUN PI_UID="${PI_UID}" PI_GID="${PI_GID}" bash /tmp/dev/install-root.sh
 
 ENV PATH="/home/dev/.local/bin:/home/dev/bin:/usr/local/go/bin:${PATH}"
 

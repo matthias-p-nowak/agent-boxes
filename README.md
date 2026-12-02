@@ -3,8 +3,8 @@
 The Pi container shares the gateway container's network namespace. The gateway installs firewall rules before reporting healthy. Pi has no NET_ADMIN capability.
 The Pi image includes Node.js, Python with virtual-environment support, Go
 1.27.3, `uv`, and `uvx`.
-The `pi` user has passwordless `sudo`, so Debian packages can be installed at
-runtime with `sudo apt-get update && sudo apt-get install PACKAGE`. These
+The `dev` user has passwordless `sudo`, so Fedora packages can be installed at
+runtime with `sudo dnf install PACKAGE`. These
 changes are ephemeral and disappear when the container is removed.
 
 ## Run on Linux (from the repository you want Pi to edit)

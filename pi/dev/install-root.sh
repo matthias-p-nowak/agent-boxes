@@ -2,23 +2,24 @@
 
 set -ex
 
-apt-get update
-apt-get upgrade -y
-apt-get install -y --no-install-recommends \
+dnf upgrade --refresh -y
+dnf install -y --setopt=install_weak_deps=False \
     tmux \
-    procps \
+    procps-ng \
     sudo \
     curl \
     ca-certificates \
     wget \
     git \
+    shadow-utils
 
-# Node.js 24 LTS (with npm) from NodeSource; Debian's nodejs/npm are too old.
+# Node.js 24 LTS (with npm) from NodeSource; keep it independent of Fedora.
 # Download first so a failed fetch stops the build (no pipefail in sh).
-curl -fsSL -o /tmp/nodesource_setup.sh https://deb.nodesource.com/setup_24.x
+curl -fsSL -o /tmp/nodesource_setup.sh https://rpm.nodesource.com/setup_24.x
 bash /tmp/nodesource_setup.sh
 rm /tmp/nodesource_setup.sh
-apt-get install -y --no-install-recommends nodejs
+dnf install -y --setopt=install_weak_deps=False nodejs
+dnf clean all
 node --version
 
 npm install -g npm@12.2.3

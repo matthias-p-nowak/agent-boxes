@@ -2,11 +2,11 @@
 
 ## Base environment
 
-The Pi image uses the current Debian stable release (trixie), so the base
-receives security updates, and a dedicated `dev` account, sets its
-timezone to `Europe/Oslo`, and performs package installation noninteractively
-so image builds never wait for prompts. Node.js and npm are pinned independently
-of Debian's package repositories to keep JavaScript tooling reproducible.
+The Pi image tracks `fedora:latest`, receives current package updates during
+the build, uses a dedicated `dev` account, and sets its timezone to
+`Europe/Oslo`. Package installation is noninteractive so image builds never
+wait for prompts. Node.js and npm are pinned independently of Fedora's package
+repositories to keep JavaScript tooling reproducible.
 Operating-system packages, npm itself, coding agents, and Pi extensions install
 in separate build steps with version checks. Packages that require install
 scripts must be named explicitly in npm's script allow-list.
@@ -18,10 +18,10 @@ servers.
 
 ## Runtime package installation
 
-The `dev` user may install Debian packages while the container is running by
-using passwordless `sudo`. The Pi container therefore has a writable root
-filesystem and Docker's default Linux capability set. Network access remains
-limited by the shared gateway firewall.
+The `dev` user may install Fedora packages with `dnf` while the container is
+running by using passwordless `sudo`. The Pi container therefore has a
+writable root filesystem and Docker's default Linux capability set. Network
+access remains limited by the shared gateway firewall.
 
 Packages installed at runtime are ephemeral and disappear when the container
 is removed. Repeatedly needed tools should still be added to `pi/Dockerfile`.

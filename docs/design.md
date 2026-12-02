@@ -5,23 +5,27 @@
 The Pi image tracks `fedora:latest`, receives current package updates during
 the build, uses a dedicated `dev` account, and sets its timezone to
 `Europe/Oslo`. Package installation is noninteractive so image builds never
-wait for prompts. Node.js and npm are pinned independently of Fedora's package
-repositories to keep JavaScript tooling reproducible.
-Operating-system packages, npm itself, coding agents, and Pi extensions install
-in separate build steps with version checks. Packages that require install
-scripts must be named explicitly in npm's script allow-list.
+wait for prompts. The image contains the packages needed to create the
+host-mapped `dev` user and grant passwordless `sudo`, plus utilities used by
+every container. Each container installs Node.js, npm, the Pi agent, settings,
+and extensions during startup before opening the requested command or an
+interactive login shell. Node.js and npm come from Fedora's repositories and
+must meet the Pi agent's declared Node.js requirement. Packages that require
+install scripts must be named explicitly in npm's script allow-list.
 
 The Pi agent is the npm package `@earendil-works/pi-coding-agent`, installed
-globally. The image ships `pi/dev/settings.json` as the `dev` user's agent
-settings; it enables the `pi-llama-cpp` package and lists the local llama.cpp
-servers.
+globally inside each disposable container. The image ships the authorized
+`pi/dev/auth.json` and `pi/dev/settings.json` files for installation into the
+`dev` user's agent configuration; settings enable the `pi-llama-cpp` package
+and list the local llama.cpp servers.
 
 ## Runtime package installation
 
-The `dev` user may install Fedora packages with `dnf` while the container is
-running by using passwordless `sudo`. The Pi container therefore has a
-writable root filesystem and Docker's default Linux capability set. Network
-access remains limited by the shared gateway firewall.
+The `dev` entrypoint uses passwordless `sudo` to install the standard Fedora
+packages and global Pi agent at container startup. The `dev` user may install
+additional packages the same way while the container is running. The Pi
+container therefore has a writable root filesystem and Docker's default Linux
+capability set. Network access remains limited by the shared gateway firewall.
 
 Packages installed at runtime are ephemeral and disappear when the container
 is removed. Repeatedly needed tools should still be added to `pi/Dockerfile`.
@@ -41,13 +45,29 @@ publishes that port on the host through the shared gateway network namespace.
 
 The Pi workload has a Docker-managed volume mounted at `/cache` so cached data
 survives container replacement without being stored in the workspace.
+Fedora's downloaded package cache likewise persists in a dedicated volume at
+`/var/cache/dnf`, and DNF retains downloaded packages after installation. The
+runtime setup checks for available Fedora updates before starting an upgrade
+transaction. Separate root and `dev` npm download caches persist below
+`/cache`, preventing ownership conflicts while avoiding repeated downloads.
 
 ## Workspace container lifecycle
 
-Each canonical workspace path has one stable Pi container. Running the launcher
-again for that workspace reuses the running container or restarts it when
-stopped; a different workspace path selects a different container. Containers
-remain until explicitly removed so runtime package installations persist.
+Each normal launcher invocation creates an interactive Pi container for the
+selected workspace and removes that container when its shell exits. The shared
+gateway remains running for later launches. Compose starts the gateway and
+waits for its health check through the Pi service's dependency declaration.
+Changes outside the workspace and named cache volumes are intentionally
+ephemeral.
+
+## Image development
+
+Compose development watch mode rebuilds the Pi image when files in the `pi/`
+build context change. Image sources are not synchronized into a running
+container because its tools and user setup are installed during the image
+build. `run-pi.sh --watch` runs the Compose-managed `pi` service in foreground
+watch mode. Running the launcher without arguments creates a disposable
+interactive container instead.
 
 ## Resource limits
 

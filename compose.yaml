@@ -26,6 +26,10 @@ services:
       args:
         PI_UID: ${PI_UID:-1000}
         PI_GID: ${PI_GID:-1000}
+    develop:
+      watch:
+        - action: rebuild
+          path: ./pi
     network_mode: "service:gateway"
     depends_on:
       gateway:
@@ -33,7 +37,6 @@ services:
     stdin_open: true
     tty: true
     init: true
-    command: sleep infinity
     cpus: 2.0
     pids_limit: 256
     environment:
@@ -51,6 +54,9 @@ services:
       - type: volume
         source: pi-cache
         target: /cache
+      - type: volume
+        source: dnf-cache
+        target: /var/cache/dnf
       - type: bind
         source: /tmp/.X11-unix
         target: /tmp/.X11-unix
@@ -67,3 +73,4 @@ networks:
 
 volumes:
   pi-cache:
+  dnf-cache:

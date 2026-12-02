@@ -2,33 +2,37 @@
 
 set -ex
 
-dnf upgrade --refresh -y
-dnf install -y --setopt=install_weak_deps=False \
-    tmux \
-    procps-ng \
-    sudo \
-    curl \
-    ca-certificates \
-    wget \
-    git \
-    shadow-utils
+echo "keepcache=True" >> /etc/dnf/dnf.conf
 
-# Node.js 24 LTS (with npm) from NodeSource; keep it independent of Fedora.
-# Download first so a failed fetch stops the build (no pipefail in sh).
-curl -fsSL -o /tmp/nodesource_setup.sh https://rpm.nodesource.com/setup_24.x
-bash /tmp/nodesource_setup.sh
-rm /tmp/nodesource_setup.sh
-dnf install -y --setopt=install_weak_deps=False nodejs
-dnf clean all
+# Upgrade only when DNF reports that newer packages are available. DNF5 uses
+# status 100 for available updates and 0 for an up-to-date system.
+upgrade_fedora_if_needed() {
+    local check_status=0
+
+    dnf check-upgrade --refresh || check_status=$?
+    case "${check_status}" in
+        0)
+            ;;
+        100)
+            dnf upgrade -y
+            ;;
+        *)
+            return "${check_status}"
+            ;;
+    esac
+}
+
+upgrade_fedora_if_needed
+dnf install -y \
+    npm
 node --version
+npm --version
 
-npm install -g npm@12.2.3
+# Keep root and dev npm metadata separate so both caches remain writable.
+install -d -m 0755 /cache/npm-root
+install -d -o dev -g dev -m 0755 /cache/npm-dev
 
 # protobufjs is the only dependency allowed to run its install script.
-npm install --global --allow-scripts=protobufjs @earendil-works/pi-coding-agent
-
-groupadd --gid "${PI_GID}" dev
-useradd --uid "${PI_UID}" --gid "${PI_GID}" --create-home --shell /bin/bash dev
-cp  /tmp/dev/sudoers-dev /etc/sudoers.d/dev
-chmod 440 /etc/sudoers.d/dev
+npm install --global --prefer-offline --cache /cache/npm-root \
+    --allow-scripts=protobufjs @earendil-works/pi-coding-agent
 

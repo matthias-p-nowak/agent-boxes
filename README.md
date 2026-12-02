@@ -1,22 +1,42 @@
 # Pi Docker sandbox
 
 The Pi container shares the gateway container's network namespace. The gateway installs firewall rules before reporting healthy. Pi has no NET_ADMIN capability.
-The Pi image includes Node.js, Python with virtual-environment support, Go
-1.27.3, `uv`, and `uvx`.
+The Fedora image contains the minimal `sudo` bootstrap. Each disposable
+container installs Node.js, npm, the Pi agent, and its extensions before opening
+the interactive shell.
 The `dev` user has passwordless `sudo`, so Fedora packages can be installed at
-runtime with `sudo dnf install PACKAGE`. These
-changes are ephemeral and disappear when the container is removed.
+runtime with `sudo dnf install PACKAGE`. Installed files disappear when the
+container exits, while downloaded RPMs persist in the `dnf-cache` volume.
 
 ## Run on Linux (from the repository you want Pi to edit)
 
 `run-pi.sh` sets `PI_UID`/`PI_GID` to the caller's IDs, mounts the canonical
 `$PWD` (or `$PI_WORKSPACE`) as `/workspace`, and opens a shell in that
-workspace's persistent Pi container. Repeated launches reuse the same
-container; a different workspace gets a different container:
+workspace using a disposable container. Exiting the shell removes the Pi
+container but leaves the shared gateway running:
 
 ```sh
 /absolute/path/to/agent-boxes/run-pi.sh
 ```
+
+To rebuild and recreate the Compose-managed Pi service when files in the
+`agent-boxes/pi/` image context change, run the launcher in watch mode:
+
+```sh
+PI_WORKSPACE=/absolute/path/to/workspace \
+  /absolute/path/to/agent-boxes/run-pi.sh --watch
+```
+
+The watcher remains in the foreground. From a second terminal, enter its Pi
+service with:
+
+```sh
+PI_WORKSPACE=/absolute/path/to/workspace \
+  docker compose -f /absolute/path/to/agent-boxes/compose.yaml exec pi bash -l
+```
+
+Running `run-pi.sh` without `--watch` creates a disposable interactive
+container.
 
 To call it from anywhere, link it into a directory on your `PATH` using an
 absolute target; the script resolves the link back to the repository:

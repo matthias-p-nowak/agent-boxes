@@ -37,7 +37,8 @@ Compose publishes host port 8080 from the `gateway` service because the `pi`
 service uses `network_mode: service:gateway`. A named `pi-cache` volume is
 mounted into the Pi container at `/cache`; the image creates that mount point
 with ownership matching the unprivileged `dev` user. A separate `dnf-cache`
-volume is mounted at `/var/cache/dnf`, and the image appends `keepcache=True` to
+volume is mounted at DNF5's root cache path, `/var/cache/libdnf5`, and the startup
+script appends `keepcache=True` to
 `/etc/dnf/dnf.conf` so downloaded RPMs remain available across disposable Pi
 containers. Before upgrading, `install-root.sh` runs `dnf check-upgrade
 --refresh`: status 0 skips the transaction, status 100 runs `dnf upgrade`, and

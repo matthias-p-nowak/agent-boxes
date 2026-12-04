@@ -56,7 +56,7 @@ services:
         target: /cache
       - type: volume
         source: dnf-cache
-        target: /var/cache/dnf
+        target: /var/cache/libdnf5
       - type: bind
         source: /tmp/.X11-unix
         target: /tmp/.X11-unix

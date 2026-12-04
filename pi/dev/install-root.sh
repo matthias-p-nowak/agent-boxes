@@ -23,16 +23,16 @@ upgrade_fedora_if_needed() {
 }
 
 upgrade_fedora_if_needed
-dnf install -y \
-    npm
-node --version
-npm --version
+
+# dnf install -y \
+#     npm
+# node --version
+# npm --version
 
 # Keep root and dev npm metadata separate so both caches remain writable.
 install -d -m 0755 /cache/npm-root
 install -d -o dev -g dev -m 0755 /cache/npm-dev
 
 # protobufjs is the only dependency allowed to run its install script.
-npm install --global --prefer-offline --cache /cache/npm-root \
-    --allow-scripts=protobufjs @earendil-works/pi-coding-agent
-
+# npm install --global --prefer-offline --cache /cache/npm-root \
+#     --allow-scripts=protobufjs @earendil-works/pi-coding-agent

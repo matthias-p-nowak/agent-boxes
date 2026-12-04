@@ -46,7 +46,7 @@ publishes that port on the host through the shared gateway network namespace.
 The Pi workload has a Docker-managed volume mounted at `/cache` so cached data
 survives container replacement without being stored in the workspace.
 Fedora's downloaded package cache likewise persists in a dedicated volume at
-`/var/cache/dnf`, and DNF retains downloaded packages after installation. The
+`/var/cache/libdnf5`, and DNF retains downloaded packages after installation. The
 runtime setup checks for available Fedora updates before starting an upgrade
 transaction. Separate root and `dev` npm download caches persist below
 `/cache`, preventing ownership conflicts while avoiding repeated downloads.

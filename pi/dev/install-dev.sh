@@ -27,4 +27,4 @@ if [ "$#" -gt 0 ]; then
     exec "$@"
 fi
 
-exec bash -l
+exec tmux
